@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Nova Linux
+Comment=Nova lightweight desktop
+Exec=openbox-session
+TryExec=openbox-session
+Type=Application
+DesktopNames=Nova

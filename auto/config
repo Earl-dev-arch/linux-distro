@@ -1,0 +1,21 @@
+#!/bin/sh
+set -eu
+
+lb config noauto \
+    --mode debian \
+    --distribution trixie \
+    --architectures amd64 \
+    --binary-images iso-hybrid \
+    --image-name nova-linux \
+    --iso-application "Nova Linux" \
+    --iso-publisher "Nova Linux" \
+    --iso-volume "NOVA_LINUX" \
+    --archive-areas "main contrib non-free non-free-firmware" \
+    --firmware-binary true \
+    --firmware-chroot true \
+    --debian-installer live \
+    --debian-installer-gui true \
+    --bootappend-live "boot=live components username=nova hostname=nova-linux locales=en_US.UTF-8 keyboard-layouts=us" \
+    --apt-recommends true \
+    --memtest none \
+    "${@}"

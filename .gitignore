@@ -1,0 +1,13 @@
+*.iso
+*.iso.*
+binary/
+chroot/
+cache/
+*.build
+*.build.log
+*.build.err
+*.build.log.*
+*.build.err.*
+config/binary
+config/chroot
+config/source

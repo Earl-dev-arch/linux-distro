@@ -1,0 +1,72 @@
+name: Build Nova Linux ISO
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    timeout-minutes: 360
+    steps:
+      - name: Install live-build dependencies
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            ca-certificates \
+            git \
+            live-build \
+            xorriso \
+            squashfs-tools \
+            debootstrap
+
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Configure and build ISO
+        run: |
+          lb config
+          lb build
+
+      - name: Prepare release files
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t images < <(find . -maxdepth 1 -type f -name '*.iso' -print)
+          if [[ "${#images[@]}" -ne 1 ]]; then
+            printf 'Expected one ISO, found %s\n' "${#images[@]}" >&2
+            printf '%s\\n' "${images[@]}" >&2
+            exit 1
+          fi
+
+          mkdir -p dist
+          cp "${images[0]}" dist/nova-linux-amd64.iso
+          size=$(stat -c '%s' dist/nova-linux-amd64.iso)
+          if (( size > 2147483648 )); then
+            echo "ISO exceeds GitHub Releases' 2 GiB per-asset limit." >&2
+            exit 1
+          fi
+          (cd dist && sha256sum nova-linux-amd64.iso > SHA256SUMS)
+
+      - name: Upload ISO build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nova-linux-amd64
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish GitHub release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/nova-linux-amd64.iso
+            dist/SHA256SUMS

@@ -1,0 +1,4 @@
+xsetroot -solid '#161b26' &
+tint2 &
+nm-applet &
+python3 /usr/lib/nova-shell/shell.py &
